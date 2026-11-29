@@ -50,14 +50,6 @@ function ProtectedRouteAdmin({ user }) {
   return <Navigate to="/profile" replace />;
 }
 
-function NonProtectedRouteUser({ user }) {
-  if (user === null) {
-    return <Navigate to="/access" replace />;
-  } else {
-    return <Navigate to="/" replace />;
-  }
-}
-
 const verificarSesion = async (setUser) => {
   try {
     let response = await fetch(`${BACKEND_API_URL}/auth/me`, {
@@ -99,7 +91,6 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [dataAnalisis, setDataAnalisis] = useState(null);
-  const [gallery, setGallery] = useState(null);
 
   useEffect(() => {
     const iniciarSesion = async () => {
@@ -118,7 +109,7 @@ function App() {
   }
   return (
     <Routes>
-      <Route element={<MainLayout />}>
+      <Route element={<MainLayout user={user}/>}>
         <Route element={<ProtectedRouteUser user={user} />}>
           <Route element={<ProtectedRouteAdmin user={user} />}>
             <Route path="/users-panel" element={<AdminUser />} />
@@ -128,9 +119,14 @@ function App() {
             path="/analize-image"
             element={<AnalizeImgPage user={user} />}
           />
-          <Route path="/result-image" element={<ResultPage data={dataAnalisis} setData={setDataAnalisis} />} />
-          <Route path="/gallery" element={<GalleryPage user={user} data={gallery} setData={setGallery}/>} />
-          <Route path="/progress" element={<ProgressPage />} />
+          <Route
+            path="/result-image"
+            element={
+              <ResultPage data={dataAnalisis} setData={setDataAnalisis} />
+            }
+          />
+          <Route path="/gallery" element={<GalleryPage user={user} />} />
+          <Route path="/progress" element={<ProgressPage user={user} />} />
           <Route path="/exercise" element={<ExercisePage />} />
           <Route
             path="/profile"
@@ -139,9 +135,7 @@ function App() {
           <Route path="/resources" element={<ResourcesPage />} />
         </Route>
 
-        <Route element={<NonProtectedRouteUser user={user} />}>
-          <Route path="/access" element={<AccessPage setUser={setUser} />} />
-        </Route>
+        <Route path="/access" element={<AccessPage setUser={setUser} />} />
       </Route>
     </Routes>
   );

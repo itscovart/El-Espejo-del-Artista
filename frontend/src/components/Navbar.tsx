@@ -9,15 +9,18 @@ const workshopLinks = [
   { label: "Mis ejercicios", icon: "✎", to: "/exercise" },
   { label: "Recursos", icon: "♧", to: "/resources" },
   { label: "Mi perfil", icon: "◉", to: "/profile" },
+  { label: "Panel Usuarios", icon: "◉", to: "/users-panel" },
 ];
 
-function WorkshopLinks() {
+function WorkshopLinks({ user }) {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, "") || "/";
   return (
     <ul className="space-y-[6px]">
       {workshopLinks.map(({ label, icon, to }) => {
-        const active = path === to || (to === "/analize-image" && path === "/result-image");
+          if (user && user.type !== "Administrador" && label === "Panel Usuarios"){return}
+        const active =
+          path === to || (to === "/analize-image" && path === "/result-image");
         const content = (
           <>
             <span
@@ -35,7 +38,13 @@ function WorkshopLinks() {
             {to ? (
               <Link
                 to={to}
-                aria-current={active ? (path === "/result-image" ? "location" : "page") : undefined}
+                aria-current={
+                  active
+                    ? path === "/result-image"
+                      ? "location"
+                      : "page"
+                    : undefined
+                }
                 className={`flex min-h-[46px] items-center gap-[10px] rounded-xl px-4 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd080] ${active ? "bg-[#f52e70] text-white shadow-[0_6px_14px_#073a2926] hover:bg-[#df245f]" : "text-[#e4eee5] hover:bg-[#ffffff14] hover:text-[#ffe7b9]"}`}
               >
                 {content}
@@ -57,7 +66,7 @@ function WorkshopLinks() {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ user }) {
   return (
     // Los selectores del main contiguo adaptan la plantilla existente sin editar MainLayout.
     // En escritorio reservan los 238 px de la barra; en móvil el menú queda arriba.
@@ -89,7 +98,7 @@ export default function Navbar() {
           MI TALLER
         </p>
         <nav aria-label="Navegación principal">
-          <WorkshopLinks />
+          <WorkshopLinks user={user}/>
         </nav>
       </div>
 
@@ -100,9 +109,7 @@ export default function Navbar() {
           <span
             aria-hidden="true"
             className="text-lg transition-transform group-open:rotate-180"
-          >
-            ⌄
-          </span>
+          ></span>
         </summary>
         <nav aria-label="Navegación móvil" className="mt-2">
           <WorkshopLinks />

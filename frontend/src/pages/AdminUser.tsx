@@ -236,10 +236,6 @@ export default function AdminUser() {
         action={<button type="button" onClick={openCreate} className={primaryButton}>+ Agregar usuario</button>}
       />
 
-      <aside className="mb-[18px] rounded-xl border border-[#edcba6] bg-[#fff4d5] p-[15px] text-[13px] leading-5 text-[#855b21]">
-        <strong>Modo de demostración.</strong> Los usuarios son ficticios y los cambios solo se conservan mientras permanezcas en esta vista.
-      </aside>
-
       <div className="mb-[18px] grid gap-[15px] sm:grid-cols-3">
         <StatCard label="Usuarios registrados" value={users.length} />
         <StatCard label="Administradores" value={adminCount} />

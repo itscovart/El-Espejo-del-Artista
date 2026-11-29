@@ -230,6 +230,7 @@ def get_gallery_user(data: Gallery, db: Session = Depends(get_db)):
     response_arr = []
     for work in gallery:
         new_response = GalleryWorkResponse(
+            work_id=work.id_obra,
             title=work.titulo_obra,
             image_url=work.ruta_archivo_imagen,
             date=work.fecha_subida,

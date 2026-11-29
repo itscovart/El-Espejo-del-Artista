@@ -25,6 +25,7 @@ class Gallery(BaseModel):
 class GalleryWorkResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    work_id: int
     title: str
     image_url: str
     date: datetime

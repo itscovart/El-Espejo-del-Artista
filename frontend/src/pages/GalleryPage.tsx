@@ -1,7 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Artwork, Badge, DisplayDate, PageFrame, PageHeading, PageLink } from "./HomePage";
+import {
+  Artwork,
+  Badge,
+  DisplayDate,
+  PageFrame,
+  PageHeading,
+  PageLink,
+} from "./HomePage";
 import type { AnalysisStatus, ArtworkData, ArtworkKind } from "./HomePage";
+import { BACKEND_API_URL } from "../config/api";
 
 // 05-galeria: obras ilustrativas y filtros locales, sin consultar ni alterar datos reales.
 export type GalleryWork = ArtworkData & { status: AnalysisStatus };
@@ -11,8 +19,31 @@ export type GalleryPageProps = { data?: GalleryPageData };
 /** API -> prop data: usuario autorizado y works con id único, fecha ISO, imagen
  * y estado. [] es una galería vacía. Sin data se conserva la maqueta existente.
  */
-export default function GalleryPage({ data }: GalleryPageProps = {}) {
+export default function GalleryPage({ user }) {
   const [filter, setFilter] = useState("all");
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    const getGallery = async () => {
+      const response = await fetch(`${BACKEND_API_URL}/works/gallery`, {
+        body: JSON.stringify({ user_id: user.id_user}),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include"
+      });
+      if (response.ok){
+          setData(await response.json());
+          console.log(data);
+      }
+    };
+
+    getGallery();
+
+  }, [user]);
+
+  if (!data){
+      return <div>Cargando Galeria...</div>
+  }
   const demoWorks: {
     kind: ArtworkKind;
     title: string;
@@ -51,14 +82,21 @@ export default function GalleryPage({ data }: GalleryPageProps = {}) {
       order: 1,
     },
   ];
-  const works: GalleryWork[] = data ? data.works : demoWorks.map((work) => ({
-    ...work, id: work.kind, status: "Completado" as const,
-  }));
-  const visibleWorks = filter === "completed"
-    ? works.filter((work) => work.status === "Completado")
-    : filter === "recent"
-      ? [...works].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
-      : works;
+  const works = data
+    ? data
+    : demoWorks.map((work) => ({
+        ...work,
+        id: work.kind,
+        status: "Completado" as const,
+      }));
+  const visibledata =
+    filter === "completed"
+      ? works.filter((work) => work.status === "Completado")
+      : filter === "recent"
+        ? [...works].sort(
+            (a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0),
+          )
+        : works;
 
   return (
     <PageFrame>
@@ -75,29 +113,35 @@ export default function GalleryPage({ data }: GalleryPageProps = {}) {
         {[
           { value: "all", label: `Todas las obras (${works.length})` },
           { value: "recent", label: "Más recientes" },
-          { value: "completed", label: "Análisis completados" },
         ].map(({ value, label }) => (
-          <button key={value} type="button" aria-pressed={filter === value}
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
             onClick={() => setFilter(value)}
-            className={`cursor-pointer rounded-full border px-[15px] py-[9px] text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#104734] ${filter === value ? "border-[#ffb8cc] bg-[#fde5ec] font-bold text-[#dc2a61]" : "border-[#e9d1bc] bg-white text-[#805d48] hover:bg-[#fff1df]"}`}>
+            className={`cursor-pointer rounded-full border px-[15px] py-[9px] text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#104734] ${filter === value ? "border-[#ffb8cc] bg-[#fde5ec] font-bold text-[#dc2a61]" : "border-[#e9d1bc] bg-white text-[#805d48] hover:bg-[#fff1df]"}`}
+          >
             {label}
           </button>
         ))}
         <Badge tone="pink">Obras privadas del usuario</Badge>
       </div>
-      {visibleWorks.length === 0 && <p role="status" className="py-6 text-center text-[#8b7565]">No hay obras en esta categoría.</p>}
+      {visibledata.length === 0 && (
+        <p role="status" className="py-6 text-center text-[#8b7565]">
+          No hay obras en esta categoría.
+        </p>
+      )}
       <div className="grid gap-[17px] sm:grid-cols-2 xl:grid-cols-3">
-        {visibleWorks.map((work) => (
+        {visibledata.map((work) => (
           <Link
             key={work.id}
-            to="/result-image"
+            to={`/result-image?image_id=${work.work_id}`}
             className="group overflow-hidden rounded-[18px] border border-[#efd4bc] bg-[#fffdf9] p-[10px] shadow-[0_4px_14px_#764d2410] transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f52e70]"
             aria-label={`Ver análisis de ejemplo de ${work.title}`}
           >
             <div className="h-[176px] overflow-hidden rounded-[10px]">
               <Artwork
-                kind={work.kind}
-                imageUrl={work.imageUrl}
+                imageUrl={work.image_url}
                 imageAlt={work.title}
                 className="transition-transform group-hover:scale-[1.02]"
               />
@@ -108,7 +152,7 @@ export default function GalleryPage({ data }: GalleryPageProps = {}) {
               </h2>
               <p className="mt-[7px] text-[11px] text-[#a08670]">
                 <DisplayDate value={work.date} /> ·{" "}
-                <span className="text-[#4a8150]">{work.status === "Completado" ? "Análisis completado" : work.status}</span>
+                <span className="text-[#4a8150]">Análisis Completado</span>
               </p>
             </div>
           </Link>

@@ -33,7 +33,6 @@ export default function GalleryPage({ user }) {
       });
       if (response.ok){
           setData(await response.json());
-          console.log(data);
       }
     };
 
@@ -134,7 +133,7 @@ export default function GalleryPage({ user }) {
       <div className="grid gap-[17px] sm:grid-cols-2 xl:grid-cols-3">
         {visibledata.map((work) => (
           <Link
-            key={work.id}
+            key={work.work_id}
             to={`/result-image?image_id=${work.work_id}`}
             className="group overflow-hidden rounded-[18px] border border-[#efd4bc] bg-[#fffdf9] p-[10px] shadow-[0_4px_14px_#764d2410] transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f52e70]"
             aria-label={`Ver análisis de ejemplo de ${work.title}`}

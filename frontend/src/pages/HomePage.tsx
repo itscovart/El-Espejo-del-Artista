@@ -18,11 +18,10 @@ export type MetricValues = [
   balance: number,
 ];
 export type ArtworkData = {
-  id: string;
-  kind: ArtworkKind;
+  work_id: number;
   title: string;
   date: string;
-  imageUrl?: string;
+  image_url: string;
 };
 export type RecentAnalysis = ArtworkData & { status: AnalysisStatus };
 export type HomePageData = {

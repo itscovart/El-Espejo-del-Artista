@@ -10,7 +10,7 @@ class UsuarioCreate(BaseModel):
     apellido_materno: str | None = Field(default=None, max_length=100)
     correo: EmailStr
     contrasena: str = Field(min_length=8, max_length=128)
-    id_tipo: int = Field(default=1)
+    id_tipo: int = Field(default=2)
 
 
 class UsuarioResponse(BaseModel):

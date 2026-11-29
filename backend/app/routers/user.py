@@ -17,7 +17,7 @@ from app.services.hash import hashear_contrasena
 router = APIRouter(prefix="/user")
 
 
-@router.post("/crear")
+@router.post("/create")
 def crear_usuario(usuario: UsuarioCreate, db: Session = Depends(get_db)):
     usuario_existente = (
         db.query(Usuario).filter(Usuario.correo == usuario.correo).first()

@@ -9,9 +9,12 @@ import { BACKEND_API_URL } from "../config/api";
 export default function AccessPage({ setUser }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState<string>("");
+  const [name, setName] = useState(null);
+  const [aP, setAP] = useState(null);
+  const [aM, setAM] = useState(null);
   const [pass, setPass] = useState<string>("");
+  const [valPass, setValPass] = useState<string>("");
   const navigate = useNavigate();
-
 
   const login = async () => {
     const response = await fetch(`${BACKEND_API_URL}/auth/login`, {
@@ -31,7 +34,26 @@ export default function AccessPage({ setUser }) {
     }
   };
 
-  const createUser = async () => {};
+  const createUser = async () => {
+      if(pass === valPass){
+    const response = await fetch(`${BACKEND_API_URL}/user/create`, {
+      method: "POST",
+      body: JSON.stringify({nombre_pila: name, apellido_paterno: aP, apellido_materno: aM, correo: email, contrasena: pass}),
+      headers: { "Content-Type": "application/json" },
+      credentials: "include"
+    });
+
+    if (response.ok){
+        window.location.reload();
+    } else {
+        let message = await response.json();
+        alert(message.detail);
+    }
+      } else {
+          alert("Las contraseñas tienen que ser igual");
+      }
+  };
+
   return (
     <div className="pt-[9px] pb-8">
       <section className="grid overflow-hidden rounded-[20px] border border-[#efd4bc] bg-[#fff8ef] xl:min-h-[740px] xl:grid-cols-2">
@@ -88,26 +110,67 @@ export default function AccessPage({ setUser }) {
               ))}
             </div>
             {mode === "register" && (
-              <div>
-                <label
-                  htmlFor="access-name"
-                  className="mb-[7px] block text-[12px] font-bold text-[#725440]"
-                >
-                  Nombre
-                </label>
-                <input
-                  id="access-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  maxLength={80}
-                  placeholder="Tu nombre"
-                  className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
-                />
-              </div>
+              <>
+                <div className="mt-2">
+                  <label
+                    htmlFor="access-name"
+                    className="mb-[7px] block text-[12px] font-bold text-[#725440]"
+                  >
+                    Nombre
+                  </label>
+                  <input
+                    id="access-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    placeholder="Tu nombre"
+                    className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </div>
+                <div className="mt-2">
+                  <label
+                    htmlFor="middle-name"
+                    className="mb-[7px] block text-[12px] font-bold text-[#725440]"
+                  >
+                    Apellido Paterno
+                  </label>
+                  <input
+                    id="middle-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    placeholder="Tu apellido paterno"
+                    className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                    onChange={(event) => setAP(event.target.value)}
+                  />
+                </div>
+                <div className="mt-2">
+                  <label
+                    htmlFor="last-name"
+                    className="mb-[7px] block text-[12px] font-bold text-[#725440]"
+                  >
+                    Apellido Materno
+                  </label>
+                  <input
+                    id="last-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    placeholder="Tu apellido materno"
+                    className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                    onChange={(event) => setAM(event.target.value)}
+                  />
+                </div>
+              </>
             )}
-            <div>
+            <div className="mt-2">
               <label
                 htmlFor="access-email"
                 className="mb-[7px] block text-[12px] font-bold text-[#725440]"
@@ -125,7 +188,7 @@ export default function AccessPage({ setUser }) {
                 onChange={(event) => setEmail(event.target.value)}
               />
             </div>
-            <div>
+            <div className="mb-2 mt-2">
               <label
                 htmlFor="access-password"
                 className="mb-[7px] block text-[12px] font-bold text-[#725440]"
@@ -146,6 +209,26 @@ export default function AccessPage({ setUser }) {
                 onChange={(event) => setPass(event.target.value)}
               />
             </div>
+            {mode === "register" && (
+              <div className="mb-5">
+                <label
+                  htmlFor="access-password"
+                  className="mb-[7px] block text-[12px] font-bold text-[#725440]"
+                >
+                  Validar Contraseña
+                </label>
+                <input
+                  id="access-password"
+                  name="password"
+                  type="password"
+                  minLength={8}
+                  required
+                  placeholder="Mínimo 8 caracteres"
+                  className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                  onChange={(event) => setValPass(event.target.value)}
+                />
+              </div>
+            )}
             <button
               type="submit"
               className="w-full cursor-pointer rounded-full bg-[#f52e70] px-5 py-3 text-[13px] font-bold text-white shadow-[0_4px_9px_#f52e7026] hover:bg-[#df245f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104734]"

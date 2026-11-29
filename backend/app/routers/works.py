@@ -6,7 +6,14 @@ from sqlalchemy.orm import Session
 
 
 from ..database.connection import get_db
-from ..schemas.works import AnalizeImage, Gallery, GalleryWorkResponse, ResultImageResponse
+from ..schemas.works import (
+    AnalizeImage,
+    ExercisesResponse,
+    ProgressResponse,
+    UserID,
+    GalleryWorkResponse,
+    ResultImageResponse,
+)
 from ..models.obra import Obra
 from ..models.analisis import Analisis
 from ..models.critica import Critica
@@ -101,6 +108,7 @@ def analize_image(image: AnalizeImage, db: Session = Depends(get_db)):
 
             new_exercise = Ejercicio(
                 id_critica=new_critique.id_critica,
+                id_usuario=image.user_id,
                 titulo_ejercicio="",
                 descripcion="",
                 estado="Pendiente",
@@ -170,7 +178,7 @@ def get_analize_work(
         )
 
     exercise = (
-        db.query(Ejercicio).filter(Ejercicio.id_critica == critique.id_analisis).first()
+        db.query(Ejercicio).filter(Ejercicio.id_critica == critique.id_critica).first()
     )
     if exercise is None:
         raise HTTPException(
@@ -217,7 +225,7 @@ def get_analize_work(
 
 
 @router.post("/gallery")
-def get_gallery_user(data: Gallery, db: Session = Depends(get_db)):
+def get_gallery_user(data: UserID, db: Session = Depends(get_db)):
     user_id = data.user_id
     if user_id is None:
         raise HTTPException(
@@ -239,3 +247,85 @@ def get_gallery_user(data: Gallery, db: Session = Depends(get_db)):
         response_arr.append(new_response)
 
     return response_arr
+
+
+@router.post("/progress")
+def get_progress(data: UserID, db: Session = Depends(get_db)):
+    user_id = data.user_id
+
+    works_quantity = (
+        db.query(Obra)
+        .filter(Obra.id_usuario == user_id)
+        .order_by(Obra.fecha_subida.desc())
+        .all()
+    )
+    analisis = db.query(Analisis).filter(Analisis.id_usuario == user_id).all()
+    exercises = db.query(Ejercicio).filter(Ejercicio.id_usuario == user_id).all()
+    exercises_completed = 0
+    for value in exercises:
+        if value.estado == "Completado":
+            exercises_completed += 1
+    history = []
+    for info in analisis:
+        dict_data = {
+            "date": info.fecha_analisis.strftime("%Y-%m-%d"),
+            "label": info.fecha_analisis.strftime("%b %d"),
+            "metrics": [
+                int(info.contraste),
+                int(info.iluminacion),
+                int(info.balance_compositivo),
+            ],
+        }
+
+        history.append(dict_data)
+
+    works = []
+    for i in range(min(6, len(works_quantity))):
+        work = works_quantity[i]
+        dict_data = {
+            "work_id": str(work.id_obra),
+            "title": work.titulo_obra,
+            "date": work.fecha_subida.strftime("%Y-%m-%d"),
+            "image_url": work.ruta_archivo_imagen,
+        }
+        works.append(dict_data)
+
+    return ProgressResponse(
+        work_registered=len(works_quantity),
+        analisis_registered=len(analisis),
+        total_exercises=len(exercises),
+        exercises_complete=exercises_completed,
+        history=history,
+        works=works,
+    )
+
+
+@router.post("/exercises")
+def get_exercises(data: UserID, db: Session = Depends(get_db)):
+    user_id = data.user_id
+
+    if user_id is None:
+        raise HTTPException(
+            status_code=500, detail="Ocurrio un error al connultar los ejercicios"
+        )
+
+    exercises = db.query(Ejercicio).filter(Ejercicio.id_usuario == user_id).all()
+
+    exercises_data = []
+
+    for info in exercises:
+        dict_data = {
+            "title": info.titulo_ejercicio,
+            "description": info.descripcion,
+            "status": info.estado,
+        }
+        exercises_data.append(dict_data)
+
+    return ExercisesResponse(
+        exercises=exercises_data,
+    )
+
+
+@router.put("/exercise-update")
+def update_exercise_status():
+    pass

@@ -19,7 +19,7 @@ class ResultImageResponse(BaseModel):
     critique: str
     exercise: dict[str, str]
 
-class Gallery(BaseModel):
+class UserID(BaseModel):
     user_id: int
 
 class GalleryWorkResponse(BaseModel):
@@ -29,3 +29,24 @@ class GalleryWorkResponse(BaseModel):
     title: str
     image_url: str
     date: datetime
+
+class ProgressResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    work_registered: int
+    analisis_registered: int
+    total_exercises: int
+    exercises_complete: int
+    # date -> str, label -> str, metrics -> list[int]
+    history: list[dict[str, str | list[int]]]
+    # 6 last works, work_id -> int, title -> str, date -> str, image_url -> str
+    works: list[dict[str, str]]
+
+class ExercisesResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    to_do: int
+    in_progress: int
+    completed: int
+    # title -> str, description -> str, status -> str
+    exercises: list[dict[str, str]]

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Badge,
   PageFrame,
@@ -8,6 +8,9 @@ import {
   SectionTitle,
   StatCard,
 } from "./HomePage";
+import { BACKEND_API_URL } from "../config/api";
+import { useNavigate } from "react-router-dom";
+import type { User } from "../App";
 
 export type ExerciseStatus = "Pendiente" | "En progreso" | "Completado";
 
@@ -20,63 +23,95 @@ export type ExerciseItem = {
 };
 export type ExercisePageData = { userId: string; exercises: ExerciseItem[] };
 export type ExercisePageProps = {
-  data?: ExercisePageData;
-  onStatusChange?: (userId: string, id: ExerciseItem["id"], status: ExerciseStatus) => void | Promise<void>;
+  user: User;
+  onStatusChange?: (
+    userId: string,
+    id: ExerciseItem["id"],
+    status: ExerciseStatus,
+  ) => void | Promise<void>;
 };
 
+/*
 const demoExercises: ExerciseItem[] = [
-    {
-      id: 1,
-      title: "Luz y sombra con intención",
-      description:
-        "Dibuja una misma escena utilizando tres tonos de luminosidad.",
-      icon: "☀️",
-      status: "Pendiente",
-    },
-    {
-      id: 2,
-      title: "Paleta limitada de tres colores",
-      description:
-        "Crea un boceto empleando únicamente tres colores dominantes.",
-      icon: "🎨",
-      status: "En progreso",
-    },
-    {
-      id: 3,
-      title: "El punto focal",
-      description:
-        "Reorganiza una composición y destaca el elemento principal.",
-      icon: "🎯",
-      status: "Completado",
-    },
-    {
-      id: 4,
-      title: "Contrastes en naturaleza muerta",
-      description: "Observa y diferencia las zonas más oscuras y más claras.",
-      icon: "🖼️",
-      status: "Completado",
-    },
-    {
-      id: 5,
-      title: "Balance del encuadre",
-      description:
-        "Realiza dos miniaturas con distribuciones de peso visual distintas.",
-      icon: "⚖️",
-      status: "Completado",
-    },
-  ];
+  {
+    id: 1,
+    title: "Luz y sombra con intención",
+    description:
+      "Dibuja una misma escena utilizando tres tonos de luminosidad.",
+    icon: "☀️",
+    status: "Pendiente",
+  },
+  {
+    id: 2,
+    title: "Paleta limitada de tres colores",
+    description: "Crea un boceto empleando únicamente tres colores dominantes.",
+    icon: "🎨",
+    status: "En progreso",
+  },
+  {
+    id: 3,
+    title: "El punto focal",
+    description: "Reorganiza una composición y destaca el elemento principal.",
+    icon: "🎯",
+    status: "Completado",
+  },
+  {
+    id: 4,
+    title: "Contrastes en naturaleza muerta",
+    description: "Observa y diferencia las zonas más oscuras y más claras.",
+    icon: "🖼️",
+    status: "Completado",
+  },
+  {
+    id: 5,
+    title: "Balance del encuadre",
+    description:
+      "Realiza dos miniaturas con distribuciones de peso visual distintas.",
+    icon: "⚖️",
+    status: "Completado",
+  },
+];
+*/
 
 /** API -> data: id del usuario y ejercicios con id único y estado de la unión.
  * onStatusChange persiste el cambio desde el contenedor. Entregar un array nuevo
  * cuando la API cambie los datos permite actualizar esta vista sin mezclar usuarios.
  */
-export default function ExercisePage({
-  data = { userId: "demo", exercises: demoExercises }, onStatusChange,
-}: ExercisePageProps = {}) {
-  return <ExerciseContent key={data.userId} data={data} onStatusChange={onStatusChange} />;
+export default function ExercisePage({ user }) {
+  const [data, setData] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const getExerciseData = async () => {
+      const response = await fetch(`${BACKEND_API_URL}/works/exercises`, {
+        method: "POST",
+        body: JSON.stringify({ user_id: user.id_user }),
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        setData(await response.json());
+      } else {
+        alert("Ocurrio un problema al cargar tus ejercicios");
+        navigate("/");
+      }
+    };
+
+    getExerciseData();
+  }, [user]);
+  if (!data) {
+    return <div>Cargando ejercicios...</div>;
+  }
+  return <ExerciseContent key={user.id_user} data={data} />;
 }
 
-function ExerciseContent({ data, onStatusChange }: { data: ExercisePageData; onStatusChange?: ExercisePageProps["onStatusChange"] }) {
+function ExerciseContent({
+  data,
+}: {
+  data: ExercisePageData;
+  onStatusChange?: ExercisePageProps["onStatusChange"];
+}) {
   const [filter, setFilter] = useState("Todos");
   const [sourceExercises, setSourceExercises] = useState(data.exercises);
   const [exercises, setExercises] = useState(data.exercises);
@@ -100,18 +135,34 @@ function ExerciseContent({ data, onStatusChange }: { data: ExercisePageData; onS
 
   async function advance(id: ExerciseItem["id"]) {
     const exercise = exercises.find((item) => item.id === id);
-    if (!exercise || exercise.status === "Completado" || savingId !== null) return;
-    const nextStatus: ExerciseStatus = exercise.status === "Pendiente" ? "En progreso" : "Completado";
-    setSavingId(id);
-    try {
-      await onStatusChange?.(data.userId, id, nextStatus);
-      setExercises((items) => items.map((item) =>
-        item.id === id && item.status === exercise.status ? { ...item, status: nextStatus } : item
-      ));
-      setMessage(onStatusChange ? "Avance guardado." : "Avance actualizado solo en esta vista.");
-    } catch {
-      setMessage("No se pudo guardar el avance. El estado no se modificó.");
-    } finally { setSavingId(null); }
+    const exerciseIndex = exercises.findIndex((item) => item.id === id);
+    let nextState = exercise.status;
+    if (exercise.status === "Pendiente") {
+      nextState = "En progreso";
+    } else if (exercise.status === "En progreso") {
+      nextState = "Completado";
+    }
+
+    if (confirm("¿Está seguro que desea realizar esta acción?")) {
+      const response = await fetch(
+        `${BACKEND_API_URL}/works/exercise-update?exercise_id=${id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ estado: nextState }),
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        },
+      );
+      if (response.ok) {
+        exercises[exerciseIndex] = await response.json();
+      } else {
+        alert("Ocurrio un error al actualizar el estado del ejercicio");
+      }
+    } else {
+      alert("Acción cancelada");
+    }
+
+    window.location.reload();
   }
 
   return (
@@ -206,7 +257,11 @@ function ExerciseContent({ data, onStatusChange }: { data: ExercisePageData; onS
                   onClick={() => advance(exercise.id)}
                   className="cursor-pointer rounded-full bg-[#f52e70] px-[15px] py-[9px] text-[12px] font-bold text-white shadow-[0_4px_9px_#f52e7026] hover:bg-[#df245f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104734]"
                 >
-                  {savingId === exercise.id ? "Guardando…" : exercise.status === "Pendiente" ? "Empezar" : "Completar"}
+                  {savingId === exercise.id
+                    ? "Guardando…"
+                    : exercise.status === "Pendiente"
+                      ? "Empezar"
+                      : "Completar"}
                 </button>
               )}
             </li>

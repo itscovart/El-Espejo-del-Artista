@@ -13,6 +13,7 @@ from ..schemas.works import (
     UserID,
     GalleryWorkResponse,
     ResultImageResponse,
+    ExerciseUpdate,
 )
 from ..models.obra import Obra
 from ..models.analisis import Analisis
@@ -315,8 +316,10 @@ def get_exercises(data: UserID, db: Session = Depends(get_db)):
 
     for info in exercises:
         dict_data = {
+            "id": str(info.id_ejercicio),
             "title": info.titulo_ejercicio,
             "description": info.descripcion,
+            "icon": "✏️",
             "status": info.estado,
         }
         exercises_data.append(dict_data)
@@ -326,6 +329,29 @@ def get_exercises(data: UserID, db: Session = Depends(get_db)):
     )
 
 
-@router.put("/exercise-update")
-def update_exercise_status():
-    pass
+@router.patch("/exercise-update")
+def update_exercise_status(
+    data_exercise: ExerciseUpdate,
+    exercise_id: int = Query(gt=0),
+    db: Session = Depends(get_db),
+):
+    new_status = data_exercise.estado
+    modify_exercise = (
+        db.query(Ejercicio).filter(Ejercicio.id_ejercicio == exercise_id).first()
+    )
+
+    if modify_exercise is None:
+        raise HTTPException(
+            status_code=500, detail="Ocurrio un error al renderizar los ejercicios"
+        )
+
+    data = data_exercise.model_dump(exclude_unset=True)
+
+    for field, value in data.items():
+        setattr(modify_exercise, field, value)
+
+    db.commit()
+    db.refresh(modify_exercise)
+
+    return modify_exercise
+

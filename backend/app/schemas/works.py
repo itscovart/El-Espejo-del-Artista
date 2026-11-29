@@ -45,8 +45,8 @@ class ProgressResponse(BaseModel):
 class ExercisesResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    to_do: int
-    in_progress: int
-    completed: int
     # title -> str, description -> str, status -> str
     exercises: list[dict[str, str]]
+
+class ExerciseUpdate(BaseModel):
+    estado: str

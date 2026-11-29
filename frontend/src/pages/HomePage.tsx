@@ -624,29 +624,6 @@ export function ImagePicker({
  * Un array vacío se muestra vacío: nunca se sustituye por obras de otra persona.
  */
 export default function HomePage({ data, user }: HomePageProps = {}) {
-  const demoRecent: { kind: ArtworkKind; name: string; date: string }[] = [
-    { kind: "landscape", name: "Paisaje mexicano", date: "18 oct 2026" },
-    { kind: "stillLife", name: "Bodegón con naranjas", date: "15 oct 2026" },
-    { kind: "portrait", name: "Retrato a lápiz", date: "10 oct 2026" },
-    { kind: "garden", name: "Jardín al atardecer", date: "05 oct 2026" },
-  ];
-  const recent: RecentAnalysis[] = (
-    data
-      ? data.recentAnalyses
-      : demoRecent.map((work) => ({
-          id: work.kind,
-          kind: work.kind,
-          title: work.name,
-          date: work.date,
-          status: "Completado" as const,
-        }))
-  )
-    .slice()
-    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
-    .slice(0, 4);
-  const userName = data
-    ? data.user.name.trim().split(/\s+/)[0] || "artista"
-    : "Ejemplo";
   const tip = data
     ? data.tip
     : {
@@ -692,65 +669,6 @@ export default function HomePage({ data, user }: HomePageProps = {}) {
           <Artwork />
         </div>
       </section>
-
-      {/*
-      <div className="mt-[19px] grid gap-[17px] md:grid-cols-2 xl:grid-cols-[1.05fr_1fr_.8fr]">
-        <Panel>
-          <SectionTitle>Analiza tu obra</SectionTitle>
-          <p className="mt-3 mb-4 text-[#8b7565]">
-            Empieza con una obra creada por ti.
-          </p>
-          <ImagePicker compact />
-          <p className="mt-4 mb-2 text-[12px] text-[#8b7565]">
-            Un pequeño vistazo a tu proceso
-          </p>
-          <div className="grid grid-cols-4 gap-2">
-            {recent.map((work) => (
-              <div
-                key={work.id}
-                className="h-[57px] overflow-hidden rounded-lg"
-              >
-                <Artwork kind={work.kind} imageUrl={work.imageUrl} imageAlt={work.title} />
-              </div>
-            ))}
-          </div>
-        </Panel>
-        <Panel>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <SectionTitle>Últimos análisis</SectionTitle>
-            <Link
-              to="/gallery"
-              className="text-[12px] text-[#8b7565] hover:underline"
-            >
-              Ver todos →
-            </Link>
-          </div>
-          {recent.length === 0 && <p className="py-5 text-[13px] text-[#8b7565]">Todavía no hay análisis para este usuario.</p>}
-          <ul className="divide-y divide-[#efe2d4]">
-            {recent.map((work) => (
-              <li key={work.id}>
-                <Link
-                  to="/result-image"
-                  className="flex items-center gap-[10px] rounded-lg py-[9px] focus-visible:outline-2 focus-visible:outline-[#f52e70]"
-                >
-                  <div className="h-[53px] w-[58px] shrink-0 overflow-hidden rounded-lg">
-                    <Artwork kind={work.kind} imageUrl={work.imageUrl} decorative />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-bold text-[#4f4941]">
-                      {work.title}
-                    </p>
-                    <p className="mt-1 text-[10px] text-[#a08670]">
-                      <DisplayDate value={work.date} />
-                    </p>
-                  </div>
-                  <Badge tone={work.status === "Completado" ? "green" : work.status === "En progreso" ? "pink" : "amber"}>{work.status}</Badge>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        */}
       <div className="mt-[19px] ">
         <Panel className="md:col-span-2 xl:col-span-1">
           <SectionTitle>Consejos para ti</SectionTitle>

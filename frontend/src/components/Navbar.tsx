@@ -112,7 +112,7 @@ export default function Navbar({ user }) {
           ></span>
         </summary>
         <nav aria-label="Navegación móvil" className="mt-2">
-          <WorkshopLinks />
+          <WorkshopLinks user={user} />
         </nav>
       </details>
 

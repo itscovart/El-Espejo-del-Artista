@@ -48,10 +48,6 @@ function ProfileContent({ user, setUser }) {
   const name: string = [user.first_name, user.middle_name, user.last_name].join(
     " ",
   );
-  const [draftName, setDraftName] = useState(name);
-  const [editing, setEditing] = useState(false);
-  const [message, setMessage] = useState("");
-  const [saving, setSaving] = useState(false);
   const [works, setWorks] = useState(null);
 const [exercises, setExercises] = useState(null);
 
@@ -152,56 +148,6 @@ const [exercises, setExercises] = useState(null);
                 </div>
               ))}
             </dl>
-            {editing ? (
-              <div>
-                <label
-                  htmlFor="profile-name"
-                  className="mb-2 block text-[12px] font-bold text-[#725440]"
-                >
-                  Tu nombre
-                </label>
-                <input
-                  id="profile-name"
-                  type="text"
-                  autoComplete="name"
-                  value={draftName}
-                  required
-                  disabled={saving}
-                  maxLength={80}
-                  onChange={(event) => setDraftName(event.target.value)}
-                  className="w-full rounded-xl border border-[#e5cfbb] bg-white px-3 py-[10px] text-[#55483c] outline-none focus:ring-2 focus:ring-[#f52e7040]"
-                />
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="cursor-pointer rounded-full bg-[#f52e70] px-[15px] py-[9px] text-[12px] font-bold text-white hover:bg-[#df245f] focus-visible:outline-2 focus-visible:outline-[#104734]"
-                  >
-                    {saving ? "Guardando…" : "Guardar nombre"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => setEditing(false)}
-                    className="cursor-pointer rounded-full border border-[#dcc5b3] bg-white px-[15px] py-[9px] text-[12px] font-bold focus-visible:outline-2 focus-visible:outline-[#104734]"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setDraftName(name);
-                  setEditing(true);
-                  setMessage("");
-                }}
-                className="mt-[18px] cursor-pointer rounded-full bg-[#f52e70] px-[15px] py-[9px] text-[12px] font-bold text-white shadow-[0_4px_9px_#f52e7026] hover:bg-[#df245f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104734]"
-              >
-                Editar nombre
-              </button>
-            )}
           </Panel>
         </div>
         <div className="space-y-[18px]">
@@ -255,11 +201,7 @@ const [exercises, setExercises] = useState(null);
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  setMessage(
-                    "El cambio de contraseña estará disponible cuando conectes tu cuenta. Esta demostración no modifica contraseñas.",
-                  )
-                }
+                onClick={changePass}
                 className="cursor-pointer rounded-full border border-[#dcc5b3] bg-white px-[15px] py-2 text-[12px] font-bold hover:bg-[#fff1df] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104734]"
               >
                 Cambiar contraseña
@@ -275,14 +217,6 @@ const [exercises, setExercises] = useState(null);
           </Panel>
         </div>
       </div>
-      {message && (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-[#c8dfbf] bg-[#e8f1e4] p-4 text-[13px] text-[#426e45]"
-        >
-          {message}
-        </p>
-      )}
     </PageFrame>
   );
 }

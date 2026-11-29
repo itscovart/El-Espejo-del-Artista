@@ -11,7 +11,7 @@ import {
   SectionTitle,
 } from "./HomePage";
 import type { ArtworkData } from "./HomePage";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 // 04-resultado: datos ficticios de la obra de ejemplo, sin simular un análisis real.
 export type ResultPageData = {

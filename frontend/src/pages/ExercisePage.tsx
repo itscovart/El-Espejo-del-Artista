@@ -122,7 +122,6 @@ function ExerciseContent({
     setSourceExercises(data.exercises);
     setExercises(data.exercises);
   }
-  const [message, setMessage] = useState("");
   const filterStatus: Record<string, ExerciseStatus> = {
     Pendientes: "Pendiente",
     "En progreso": "En progreso",
@@ -137,6 +136,7 @@ function ExerciseContent({
     const exercise = exercises.find((item) => item.id === id);
     const exerciseIndex = exercises.findIndex((item) => item.id === id);
     let nextState = exercise.status;
+    setSavingId(id);
     if (exercise.status === "Pendiente") {
       nextState = "En progreso";
     } else if (exercise.status === "En progreso") {
@@ -270,11 +270,6 @@ function ExerciseContent({
         {visibleExercises.length === 0 && (
           <p className="rounded-xl bg-[#fff8ef] p-6 text-center text-[#8b7565]">
             No hay ejercicios en esta categoría.
-          </p>
-        )}
-        {message && (
-          <p role="status" className="mt-4 text-[12px] text-[#426e45]">
-            {message}
           </p>
         )}
       </Panel>

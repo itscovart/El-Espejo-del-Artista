@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Badge,
@@ -52,6 +52,8 @@ function ProfileContent({ user, setUser }) {
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [works, setWorks] = useState(null);
+const [exercises, setExercises] = useState(null);
 
   const logout = async () => {
     const response = await fetch(`${BACKEND_API_URL}/auth/logout`, {
@@ -66,6 +68,21 @@ function ProfileContent({ user, setUser }) {
       alert("No se pudo cerrar sesión de manera correcta");
     }
   };
+  
+    const changePass = async() => {};
+
+    useEffect(() => {
+        const getInfoUser = async () => {
+            const response = await fetch(`${BACKEND_API_URL}/user/profile-info?user_id=${user.id_user}`)
+
+            if (response.ok){
+                const data = await response.json();
+                setWorks(data.works)
+                setExercises(data.exercises);
+            }
+        }
+         getInfoUser();
+    }, [user]);
 
   return (
     <PageFrame>
@@ -198,14 +215,14 @@ function ProfileContent({ user, setUser }) {
                 {
                   label: "Obras en tu galería",
                   // Data.galery.count
-                  count: 10000,
+                  count: works,
                   link: "Ver galería →",
                   to: "/gallery",
                 },
                 {
                   label: "Ejercicios completados",
                   // Data.exercises.count
-                  count: 10000,
+                  count: exercises,
                   link: "Ver ejercicios →",
                   to: "/exercise",
                 },

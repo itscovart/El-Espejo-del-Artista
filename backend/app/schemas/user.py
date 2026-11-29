@@ -40,3 +40,9 @@ class UsuarioUpdate(BaseModel):
 class UsuarioLogin(BaseModel):
     correo: str
     contrasena: str
+
+class ProfileInfo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    works: int
+    exercises: int

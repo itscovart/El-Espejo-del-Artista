@@ -3,16 +3,19 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import HttpUrl
 from sqlalchemy.orm import Session
 
-from app.database.connection import get_db
-from app.models.user import Usuario
-from app.schemas.user import (
+from ..database.connection import get_db
+from ..models.ejercicio import Ejercicio
+from ..models.user import Usuario
+from ..models.obra import Obra
+from ..schemas.user import (
     UsuarioCreate,
     UsuarioLogin,
     UsuarioResponse,
     UsuarioConsult,
     UsuarioUpdate,
+    ProfileInfo,
 )
-from app.services.hash import hashear_contrasena
+from ..services.hash import hashear_contrasena
 
 router = APIRouter(prefix="/user")
 
@@ -33,7 +36,7 @@ def crear_usuario(usuario: UsuarioCreate, db: Session = Depends(get_db)):
         correo=usuario.correo,
         contrasena_hash=hashear_contrasena(usuario.contrasena),
         fecha_registro=datetime.now().isoformat(),
-        id_tipo=usuario.id_tipo
+        id_tipo=usuario.id_tipo,
     )
 
     try:
@@ -141,3 +144,21 @@ def borrar_usuario(id_usuario: int = Query(gt=0), db: Session = Depends(get_db))
     db.commit()
 
     return {"message": f"Usuario con el id {id_usuario} eliminado correctamente"}
+
+
+@router.get("/profile-info")
+def get_user_info(user_id: int = Query(gt=0), db: Session = Depends(get_db)):
+    if user_id is None:
+        raise HTTPException(
+            status_code=500, detail="Ocurrio un error al cargar los datos del usuario"
+        )
+
+    works = db.query(Obra).filter(Obra.id_usuario == user_id).all()
+    exercises = (
+        db.query(Ejercicio)
+        .filter(Ejercicio.id_usuario == user_id)
+        .filter(Ejercicio.estado == "Completado")
+        .all()
+    )
+
+    return ProfileInfo(works=len(works), exercises=len(exercises))

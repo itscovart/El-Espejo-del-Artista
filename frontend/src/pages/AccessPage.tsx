@@ -47,7 +47,7 @@ export default function AccessPage({ setUser }) {
         window.location.reload();
     } else {
         let message = await response.json();
-        alert(message.detail);
+        alert(message.detail[0].msg);
     }
       } else {
           alert("Las contraseñas tienen que ser igual");

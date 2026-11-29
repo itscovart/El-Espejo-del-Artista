@@ -50,6 +50,13 @@ function ProtectedRouteAdmin({ user }) {
   return <Navigate to="/profile" replace />;
 }
 
+function NonProtectedRouteAdmin({ user }) {
+  if (user === null) {
+    return <Outlet />;
+  }
+  return <Navigate to="/" replace />;
+}
+
 const verificarSesion = async (setUser) => {
   try {
     let response = await fetch(`${BACKEND_API_URL}/auth/me`, {
@@ -76,6 +83,7 @@ const verificarSesion = async (setUser) => {
     }
 
     if (!response.ok) {
+      setUser(null);
       throw new Error("No se pudo recuperar la sesión");
     }
 
@@ -109,7 +117,7 @@ function App() {
   }
   return (
     <Routes>
-      <Route element={<MainLayout user={user}/>}>
+      <Route element={<MainLayout user={user} />}>
         <Route element={<ProtectedRouteUser user={user} />}>
           <Route element={<ProtectedRouteAdmin user={user} />}>
             <Route path="/users-panel" element={<AdminUser />} />
@@ -127,7 +135,7 @@ function App() {
           />
           <Route path="/gallery" element={<GalleryPage user={user} />} />
           <Route path="/progress" element={<ProgressPage user={user} />} />
-          <Route path="/exercise" element={<ExercisePage />} />
+          <Route path="/exercise" element={<ExercisePage user={user} />} />
           <Route
             path="/profile"
             element={<ProfilePage user={user} setUser={setUser} />}
@@ -135,7 +143,9 @@ function App() {
           <Route path="/resources" element={<ResourcesPage />} />
         </Route>
 
-        <Route path="/access" element={<AccessPage setUser={setUser} />} />
+        <Route element={<NonProtectedRouteAdmin user={user} />}>
+          <Route path="/access" element={<AccessPage setUser={setUser} />} />
+        </Route>
       </Route>
     </Routes>
   );

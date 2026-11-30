@@ -205,11 +205,11 @@ def cerrar_sesion(request: Request, response: Response, db: Session = Depends(ge
             db.commit()
 
     response.delete_cookie(
-        key="access_token", httponly=True, secure=False, samesite="lax"
+        key="access_token", httponly=True, secure=True, samesite="none"
     )
 
     response.delete_cookie(
-        key="refresh_token", httponly=True, secure=False, samesite="lax"
+        key="refresh_token", httponly=True, secure=True, samesite="none"
     )
 
     return {"mensaje": "Sesión cerrada correctamente"}

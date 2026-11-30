@@ -9,7 +9,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
-origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+origins = ["http://localhost:5173", "http://127.0.0.1:5173", "https://el-espejo-del-artista.vercel.app"]
 
 app.add_middleware(
     CORSMiddleware,

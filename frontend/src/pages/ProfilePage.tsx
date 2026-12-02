@@ -9,32 +9,12 @@ import {
   Panel,
   SectionTitle,
 } from "./HomePage";
-import type { PageUser } from "./HomePage";
-import type { User } from "../App";
 import { BACKEND_API_URL } from "../config/api";
+
+import PasswordModal from "../components/PasswordModal";
 
 // 09-perfil: información ficticia y edición del nombre solo durante esta visita.
 // No modifica credenciales ni afirma que exista una sesión autenticada.
-/*
-export type ProfilePageData = {
-  user: PageUser & { email: string; registeredAt: string; status: "Activa" | "Inactiva" };
-  biography: string;
-  galleryCount: number;
-  completedExercises: number;
-};
-export type ProfilePageProps = {
-  data?: ProfilePageData;
-  onNameChange?: (userId: string, name: string) => void | Promise<void>;
-  user?: User;
-  setUser: 
-};
-
-const demoProfile: ProfilePageData = {
-  user: { id: "demo", name: "Usuario", email: "usuario@ejemplo.com", registeredAt: "2026-09-14", status: "Activa" },
-  biography: "Creador@ en proceso · Cuenta privada",
-  galleryCount: 6, completedExercises: 3,
-};
-*/
 
 /** API -> data: usuario autorizado, fechas ISO y contadores numéricos.
  * onNameChange permite persistir el nombre desde el contenedor; si no se entrega,
@@ -49,7 +29,8 @@ function ProfileContent({ user, setUser }) {
     " ",
   );
   const [works, setWorks] = useState(null);
-const [exercises, setExercises] = useState(null);
+  const [exercises, setExercises] = useState(null);
+  const [IsModalOpen, setIsModalOpen] = useState(false);
 
   const logout = async () => {
     const response = await fetch(`${BACKEND_API_URL}/auth/logout`, {
@@ -64,21 +45,48 @@ const [exercises, setExercises] = useState(null);
       alert("No se pudo cerrar sesión de manera correcta");
     }
   };
-  
-    const changePass = async() => {};
 
-    useEffect(() => {
-        const getInfoUser = async () => {
-            const response = await fetch(`${BACKEND_API_URL}/user/profile-info?user_id=${user.id_user}`)
+  const handlePassModal = () => {
+    setIsModalOpen(true);
+  };
 
-            if (response.ok){
-                const data = await response.json();
-                setWorks(data.works)
-                setExercises(data.exercises);
-            }
-        }
-         getInfoUser();
-    }, [user]);
+  const handlePasswordContinue = async (password) => {
+    try {
+      const response = await fetch(`${BACKEND_API_URL}/user/update?id_usuario=${user.id_user}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ contrasena: password }),
+        credentials: "include",
+      });
+
+      if(response.ok){
+          alert("Se cambio correctamente tu contraseña");
+      } else {
+          alert("Ocurrio un error al cambiar la contraseña, intentalo más tarde de nuevo");
+      }
+
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    const getInfoUser = async () => {
+      const response = await fetch(
+        `${BACKEND_API_URL}/user/profile-info?user_id=${user.id_user}`,
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setWorks(data.works);
+        setExercises(data.exercises);
+      }
+    };
+    getInfoUser();
+  }, [user]);
 
   return (
     <PageFrame>
@@ -201,11 +209,17 @@ const [exercises, setExercises] = useState(null);
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={changePass}
+                onClick={handlePassModal}
                 className="cursor-pointer rounded-full border border-[#dcc5b3] bg-white px-[15px] py-2 text-[12px] font-bold hover:bg-[#fff1df] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104734]"
               >
                 Cambiar contraseña
               </button>
+              {IsModalOpen && (
+                <PasswordModal
+                  onContinue={handlePasswordContinue}
+                  onClose={() => setIsModalOpen(false)}
+                />
+              )}
               <button
                 type="button"
                 onClick={logout}

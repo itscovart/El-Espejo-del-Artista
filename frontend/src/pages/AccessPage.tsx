@@ -15,6 +15,8 @@ export default function AccessPage({ setUser }) {
   const [pass, setPass] = useState<string>("");
   const [valPass, setValPass] = useState<string>("");
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showValPassword, setShowValPassword] = useState(false);
 
   const login = async () => {
     const response = await fetch(`${BACKEND_API_URL}/auth/login`, {
@@ -35,23 +37,29 @@ export default function AccessPage({ setUser }) {
   };
 
   const createUser = async () => {
-      if(pass === valPass){
-    const response = await fetch(`${BACKEND_API_URL}/user/create`, {
-      method: "POST",
-      body: JSON.stringify({nombre_pila: name, apellido_paterno: aP, apellido_materno: aM, correo: email, contrasena: pass}),
-      headers: { "Content-Type": "application/json" },
-      credentials: "include"
-    });
+    if (pass === valPass) {
+      const response = await fetch(`${BACKEND_API_URL}/user/create`, {
+        method: "POST",
+        body: JSON.stringify({
+          nombre_pila: name,
+          apellido_paterno: aP,
+          apellido_materno: aM,
+          correo: email,
+          contrasena: pass,
+        }),
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
 
-    if (response.ok){
+      if (response.ok) {
         window.location.reload();
-    } else {
+      } else {
         let message = await response.json();
         alert(message.detail[0].msg);
-    }
-      } else {
-          alert("Las contraseñas tienen que ser igual");
       }
+    } else {
+      alert("Las contraseñas tienen que ser igual");
+    }
   };
 
   return (
@@ -188,6 +196,7 @@ export default function AccessPage({ setUser }) {
                 onChange={(event) => setEmail(event.target.value)}
               />
             </div>
+
             <div className="mb-2 mt-2">
               <label
                 htmlFor="access-password"
@@ -195,38 +204,61 @@ export default function AccessPage({ setUser }) {
               >
                 Contraseña
               </label>
-              <input
-                id="access-password"
-                name="password"
-                type="password"
-                minLength={8}
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                required
-                placeholder="Mínimo 8 caracteres"
-                className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
-                onChange={(event) => setPass(event.target.value)}
-              />
+
+              <div className="relative">
+                <input
+                  id="access-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  minLength={8}
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
+                  required
+                  placeholder="Mínimo 8 caracteres"
+                  className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 pr-20 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                  onChange={(event) => setPass(event.target.value)}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-[#725440] hover:text-[#f52e70]"
+                >
+                  {showPassword ? "Ocultar" : "Mostrar"}
+                </button>
+              </div>
             </div>
+
             {mode === "register" && (
               <div className="mb-5">
                 <label
-                  htmlFor="access-password"
+                  htmlFor="access-password-confirm"
                   className="mb-[7px] block text-[12px] font-bold text-[#725440]"
                 >
                   Validar Contraseña
                 </label>
-                <input
-                  id="access-password"
-                  name="password"
-                  type="password"
-                  minLength={8}
-                  required
-                  placeholder="Mínimo 8 caracteres"
-                  className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
-                  onChange={(event) => setValPass(event.target.value)}
-                />
+
+                <div className="relative">
+                  <input
+                    id="access-password-confirm"
+                    name="confirmPassword"
+                    type={showValPassword ? "text" : "password"}
+                    minLength={8}
+                    required
+                    placeholder="Mínimo 8 caracteres"
+                    className="w-full rounded-[10px] border border-[#e5cfbb] bg-white px-[13px] py-3 pr-20 text-[16px] text-[#55483c] outline-none focus:border-[#f52e70] focus:ring-2 focus:ring-[#f52e7026]"
+                    onChange={(event) => setValPass(event.target.value)}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowValPassword(!showValPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-[#725440] hover:text-[#f52e70]"
+                  >
+                    {showValPassword ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
               </div>
             )}
             <button
@@ -236,10 +268,6 @@ export default function AccessPage({ setUser }) {
             >
               {mode === "login" ? "Entrar a mi taller →" : "Crear mi cuenta →"}
             </button>
-            <p className="mt-5 text-[11px] leading-[18px] text-[#a08776]">
-              Prototipo conceptual: el acceso se simula. No se crea una cuenta
-              ni se guardan o envían tus credenciales.
-            </p>
           </div>
         </div>
       </section>

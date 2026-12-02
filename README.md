@@ -52,5 +52,4 @@ Proyecto basado en la creación de un sistema inteligente relacionado con el art
 - *Frontend* -> Vercel
 - *Backend* -> Render
 - *Base de datos* -> Aiven
-- *Almacenamiento* -> Cloudinary
-
+- *Almacenamiento* -> ImageKit

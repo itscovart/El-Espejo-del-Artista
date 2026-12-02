@@ -98,30 +98,51 @@ export default function ResourcesPage() {
           recursos externos seleccionados. Aquí aparecen como tarjetas de
           demostración.
         </p>
+
         <div className="mt-3 grid gap-[19px] md:grid-cols-2">
-          {["Introducción a la composición", "Fundamentos del color"].map(
-            (title) => (
-              <div
-                key={title}
-                className="flex items-center gap-[13px] rounded-[13px] border border-[#efd4bc] bg-white p-[15px]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-[52px] shrink-0 items-center justify-center rounded-[13px] bg-[#fae1cb] text-[25px] text-[#653018]"
-                >
-                  ▶
-                </span>
-                <div>
-                  <h3 className="text-[14px] font-bold text-[#3c533d]">
-                    {title}
-                  </h3>
-                  <p className="mt-[6px] text-[12px] leading-[18px] text-[#8b7b6b]">
-                    Contenido orientativo · enlace externo por configurar
-                  </p>
-                </div>
-              </div>
-            ),
-          )}
+          <div className="flex items-center gap-[13px] rounded-[13px] border border-[#efd4bc] bg-white p-[15px]">
+            <a
+              href="https://youtu.be/Dpk29XvYvqE"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ver Introducción a la composición en YouTube"
+              className="flex size-[52px] shrink-0 items-center justify-center rounded-[13px] bg-[#fae1cb] text-[25px] text-[#653018] transition hover:bg-[#f5cfb0]"
+            >
+              ▶
+            </a>
+
+            <div>
+              <h3 className="text-[14px] font-bold text-[#3c533d]">
+                Introducción a la composición
+              </h3>
+
+              <p className="mt-[6px] text-[12px] leading-[18px] text-[#8b7b6b]">
+                Contenido orientativo · enlace externo por configurar
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-[13px] rounded-[13px] border border-[#efd4bc] bg-white p-[15px]">
+            <a
+              href="https://youtu.be/614AFevPbCM"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ver Fundamentos del color en YouTube"
+              className="flex size-[52px] shrink-0 items-center justify-center rounded-[13px] bg-[#fae1cb] text-[25px] text-[#653018] transition hover:bg-[#f5cfb0]"
+            >
+              ▶
+            </a>
+
+            <div>
+              <h3 className="text-[14px] font-bold text-[#3c533d]">
+                Fundamentos del color
+              </h3>
+
+              <p className="mt-[6px] text-[12px] leading-[18px] text-[#8b7b6b]">
+                Contenido orientativo · enlace externo por configurar
+              </p>
+            </div>
+          </div>
         </div>
       </Panel>
     </PageFrame>

@@ -22,6 +22,11 @@ from ..models.ejercicio import Ejercicio
 from ..services.images import analize_bytes_images, upload_image_cloud
 from ..errors.errorHandle import NotAnalizableImage
 from ..services.colors import get_color_name
+from ..services.gemini import (
+    ErrorServicioGemini,
+    generar_critica,
+    generar_ejercicio,
+)
 
 router = APIRouter(prefix="/works")
 
@@ -92,9 +97,16 @@ def analize_image(image: AnalizeImage, db: Session = Depends(get_db)):
                     status_code=500, detail="Hubo un error al registrar el analisis"
                 )
 
+            ai_metrics = {
+                "contraste": contrast,
+                "iluminacion": ilumination,
+                "balance": compositive_balance,
+            }
+            critique_text = generar_critica(ai_metrics)
+
             new_critique = Critica(
                 id_analisis=new_analisis.id_analisis,
-                texto_critica="",
+                texto_critica=critique_text,
                 fecha_generacion=datetime.now().isoformat(),
             )
 
@@ -107,11 +119,13 @@ def analize_image(image: AnalizeImage, db: Session = Depends(get_db)):
                     status_code=500, detail="Ocurrio un error al registrar la critica"
                 )
 
+            generated_exercise = generar_ejercicio(ai_metrics, critique_text)
+
             new_exercise = Ejercicio(
                 id_critica=new_critique.id_critica,
                 id_usuario=image.user_id,
-                titulo_ejercicio="",
-                descripcion="",
+                titulo_ejercicio=generated_exercise["titulo"],
+                descripcion=generated_exercise["descripcion"],
                 estado="Pendiente",
                 fecha_asignacion=datetime.now().isoformat(),
             )
@@ -129,6 +143,9 @@ def analize_image(image: AnalizeImage, db: Session = Depends(get_db)):
 
         else:
             raise HTTPException(status_code=422, detail="Analisis no encontrado")
+    except ErrorServicioGemini as err:
+        raise HTTPException(status_code=502, detail=str(err))
+
     except NotAnalizableImage as err:
         return err
 
@@ -354,4 +371,3 @@ def update_exercise_status(
     db.refresh(modify_exercise)
 
     return modify_exercise
-

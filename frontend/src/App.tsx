@@ -58,14 +58,11 @@ function NonProtectedRouteAdmin({ user }) {
 }
 
 const verificarSesion = async (setUser) => {
-    console.log("VERIFICANDO SESION...")
   try {
-      console.log("ENVIANDO PETICION")
     let response = await fetch(`${BACKEND_API_URL}/auth/me`, {
       method: "GET",
       credentials: "include",
     });
-    console.log("RESPUESTA", response.status)
 
     // Si el access token expiró, intentamos renovarlo
     if (response.status === 401) {
@@ -94,20 +91,16 @@ const verificarSesion = async (setUser) => {
 
     setUser(usuario);
   } catch (error) {
-      console.log("ERROR", error)
     setUser(null);
   }
 };
 
 function App() {
-    console.log("APP RENDERIZANDO");
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [dataAnalisis, setDataAnalisis] = useState(null);
 
   useEffect(() => {
-      console.log("APP MOUNTED");
-    console.log("API URL:", BACKEND_API_URL);
     const iniciarSesion = async () => {
       try {
         await verificarSesion(setUser);
